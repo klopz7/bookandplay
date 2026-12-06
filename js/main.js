@@ -96,51 +96,130 @@
     update();
   }
 
+  /* ---------- Redes sociales y tiendas de apps (enlaces desde config.js) ----------
+     Si un enlace está vacío, el ícono se sigue viendo pero no es clickeable. */
+  const setExternal = (a, url) => {
+    url = (url || "").trim();
+    if (url) {
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+    } else {
+      a.removeAttribute("href");
+      a.setAttribute("aria-disabled", "true");
+    }
+  };
+  const redes = cfg.redes || {};
+  const tiendas = cfg.tiendas || {};
+  $$("[data-social]").forEach((a) => setExternal(a, redes[a.dataset.social]));
+  $$("[data-store]").forEach((a) => setExternal(a, tiendas[a.dataset.store]));
+
+  /* ---------- Calculadora de ganancia para complejos ---------- */
+  const roi = $("[data-roi]");
+  if (roi) {
+    const SEMANAS = 4;
+    const ANTICIPO = 0.5;
+    const lps = (n) => "L " + Math.round(n).toLocaleString("en-US");
+    const ranges = $$('input[type="range"]', roi);
+    const val = (name) => Number($(`[data-input="${name}"]`, roi).value);
+    const out = (name, text) => $$(`[data-out="${name}"]`, roi).forEach((el) => (el.textContent = text));
+
+    const update = () => {
+      const precio = val("precio");
+      const vacios = val("vacios");
+      const ausencias = val("ausencias");
+      const comision = Number($('[data-input="comision"]:checked', roi).value);
+
+      // Horario vacío que se llena: la hora completa. Equipo que no llega: el anticipo del 50%.
+      const ingreso = vacios * SEMANAS * precio + ausencias * SEMANAS * precio * ANTICIPO;
+      const cobro = (vacios + ausencias) * SEMANAS * precio * comision;
+
+      out("precio", lps(precio));
+      out("vacios", vacios);
+      out("ausencias", ausencias);
+      out("ingreso", lps(ingreso));
+      out("comision-monto", lps(cobro));
+      out("neto", lps(ingreso - cobro));
+      ranges.forEach((r) => r.style.setProperty("--fill", `${((r.value - r.min) / (r.max - r.min)) * 100}%`));
+    };
+    $$("input", roi).forEach((i) => i.addEventListener("input", update));
+    update();
+  }
+
   /* ---------- Botones de plan → preseleccionan el plan en el formulario ---------- */
-  const form = $("[data-contact-form]");
+  const demoForm = $('[data-lead-form="demo"]');
   $$("[data-plan]").forEach((btn) =>
     btn.addEventListener("click", () => {
-      if (form && form.plan) form.plan.value = btn.dataset.plan;
+      if (demoForm && demoForm.plan) demoForm.plan.value = btn.dataset.plan;
     })
   );
 
-  /* ---------- Formulario de contacto → WhatsApp ---------- */
-  if (form) {
+  /* ---------- Formularios (solicitud de demo de complejos) ----------
+     Con cfg.formEndpoint: se guardan enviándolos por POST a ese servicio.
+     Sin endpoint (o si el envío falla): se abre WhatsApp con el mensaje listo. */
+  const LEADS = {
+    demo: {
+      titulo: "Hola, quiero solicitar una demo de Book & Play para mi complejo.",
+      campos: { nombre: "Nombre", telefono: "Teléfono", complejo: "Complejo", rol: "Rol", ciudad: "Ciudad", plan: "Plan de interés", mensaje: "Mensaje" },
+    },
+  };
+  const endpoint = (cfg.formEndpoint || "").trim();
+
+  $$("[data-lead-form]").forEach((form) => {
+    const tipo = LEADS[form.dataset.leadForm];
     const error = $("[data-form-error]", form);
-    form.addEventListener("submit", (e) => {
+    const ok = $("[data-form-ok]", form);
+    const button = $("[data-submit-label]", form);
+    if (endpoint && button) button.lastChild.textContent = " Enviar";
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const required = $$("[required]", form);
-      let ok = true;
+      let valid = true;
       required.forEach((field) => {
-        const valid = field.value.trim() !== "";
-        field.closest(".field").classList.toggle("is-invalid", !valid);
-        if (!valid) ok = false;
+        const filled = field.value.trim() !== "";
+        field.closest(".field").classList.toggle("is-invalid", !filled);
+        if (!filled) valid = false;
       });
-      error.hidden = ok;
-      if (!ok) {
+      error.hidden = valid;
+      ok.hidden = true;
+      if (!valid) {
         required.find((f) => !f.value.trim()).focus();
         return;
       }
 
-      const d = Object.fromEntries(new FormData(form));
-      const lineas = [
-        "Hola, quiero solicitar una demo de Book & Play para mi complejo.",
-        `• Nombre: ${d.nombre}`,
-        `• Teléfono: ${d.telefono}`,
-        d.complejo && `• Complejo: ${d.complejo}`,
-        `• Rol: ${d.rol}`,
-        `• Ciudad: ${d.ciudad}`,
-        `• Plan de interés: ${d.plan}`,
-        d.mensaje && `• Mensaje: ${d.mensaje}`,
-      ].filter(Boolean);
+      const datos = Object.fromEntries(new FormData(form));
+      const lineas = [tipo.titulo].concat(
+        Object.entries(tipo.campos)
+          .filter(([k]) => datos[k] && String(datos[k]).trim())
+          .map(([k, etiqueta]) => `• ${etiqueta}: ${datos[k]}`)
+      );
 
+      if (endpoint) {
+        button.disabled = true;
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(Object.assign({ formulario: form.dataset.leadForm, pagina: audience }, datos)),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          form.reset();
+          ok.hidden = false;
+          return;
+        } catch (err) {
+          // Si el servicio no responde, no se pierde el contacto: seguimos por WhatsApp.
+        } finally {
+          button.disabled = false;
+        }
+      }
       window.open(waUrl(lineas.join("\n")), "_blank", "noopener");
     });
 
     $$("input, select, textarea", form).forEach((f) =>
       f.addEventListener("input", () => f.closest(".field")?.classList.remove("is-invalid"))
     );
-  }
+  });
 
   /* ---------- Animación de aparición al hacer scroll ---------- */
   const reveals = $$(".reveal");

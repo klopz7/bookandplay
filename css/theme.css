@@ -12,11 +12,15 @@
    ===================================================================== */
 
 :root {
-  /* ---------- 1. COLORES DE MARCA (lo único que hay que tocar) ---------- */
-  --brand-primary: #18a957;   /* Botones, enlaces, acentos principales      */
-  --brand-secondary: #0e1b2c; /* Fondos oscuros, footer, títulos            */
-  --brand-accent: #ffc20e;    /* Realces: badges, ofertas, detalles         */
-  --brand-neutral: #64748b;   /* Base de los grises (bordes, texto suave)   */
+  /* ---------- 1. COLORES DE MARCA (lo único que hay que tocar) ----------
+     Paleta oficial de Book & Play: #46e3a6 (verde), #ffde59 (amarillo), #ddfff2 (verde claro).
+     El secundario oscuro no es parte de la paleta oficial: es un verde muy oscuro derivado
+     de #46e3a6, necesario para texto, footer y secciones oscuras. */
+  --brand-primary: #46e3a6;   /* OFICIAL · botones y acentos principales     */
+  --brand-accent: #ffde59;    /* OFICIAL · realces: cifras, ofertas, detalles */
+  --brand-surface: #ddfff2;   /* OFICIAL · fondo claro de secciones alternas  */
+  --brand-secondary: #0c2a20; /* Derivado · fondos oscuros, footer, títulos  */
+  --brand-neutral: #5b7268;   /* Derivado · grises con tinte verde (bordes)  */
 
   /* Texto que va ENCIMA de cada color de marca.
      theme.js los recalcula solo según el contraste; estos son el respaldo. */
@@ -24,7 +28,7 @@
   --on-secondary: #ffffff;
   --on-accent: #1a1a1a;
   /* Primario usado como texto sobre fondo blanco (theme.js lo oscurece si hace falta) */
-  --primary-ink: color-mix(in oklab, var(--brand-primary) 80%, black);
+  --primary-ink: color-mix(in oklab, var(--brand-primary) 52%, black);
 
   /* ---------- 2. DERIVADOS AUTOMÁTICOS (no hace falta tocarlos) ---------- */
   --primary-700: color-mix(in oklab, var(--brand-primary) 72%, black);
@@ -43,7 +47,7 @@
 
   /* Superficies y texto */
   --color-bg: #ffffff;
-  --color-surface: color-mix(in oklab, var(--brand-neutral) 5%, white);
+  --color-surface: var(--brand-surface);
   --color-surface-2: color-mix(in oklab, var(--brand-neutral) 11%, white);
   --color-border: color-mix(in oklab, var(--brand-neutral) 22%, white);
   --color-text: color-mix(in oklab, var(--brand-secondary) 92%, black);
@@ -55,6 +59,7 @@
   --color-success: #16a34a;
   --color-danger: #dc2626;
   --color-whatsapp: #25d366;
+  --color-star: #f5b301;   /* estrellas de calificación */
 
   /* ---------- 3. TIPOGRAFÍA ---------- */
   --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
@@ -76,6 +81,13 @@
    Para agregar una nueva: copiá un bloque y cambiá los 3 colores
    (y agregala también en PALETAS dentro de js/theme.js).
    ===================================================================== */
+[data-theme="oficial"] {
+  --brand-primary: #46e3a6;
+  --brand-secondary: #0c2a20;
+  --brand-accent: #ffde59;
+  --brand-surface: #ddfff2;
+}
+
 [data-theme="cancha"] {
   --brand-primary: #18a957;
   --brand-secondary: #0e1b2c;

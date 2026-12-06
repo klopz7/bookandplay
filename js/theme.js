@@ -16,6 +16,7 @@
 
   // Mantener sincronizado con los bloques [data-theme] de css/theme.css
   const PALETAS = {
+    oficial: { label: "Oficial Book & Play", primary: "#46e3a6", secondary: "#0c2a20", accent: "#ffde59", surface: "#ddfff2" },
     cancha: { label: "Cancha (verde)", primary: "#18a957", secondary: "#0e1b2c", accent: "#ffc20e" },
     portada: { label: "Portada (amarillo/carbón)", primary: "#ffc20e", secondary: "#2b2b2b", accent: "#ff7a00" },
     electrico: { label: "Eléctrico (azul)", primary: "#1463ff", secondary: "#0b1533", accent: "#c6ff3d" },
@@ -90,7 +91,7 @@
    * @param {{persist?:boolean}} [opts] persist=true los guarda en este navegador
    */
   function setBrandColors(colors, opts = {}) {
-    const map = { primary: "--brand-primary", secondary: "--brand-secondary", accent: "--brand-accent", neutral: "--brand-neutral" };
+    const map = { primary: "--brand-primary", secondary: "--brand-secondary", accent: "--brand-accent", surface: "--brand-surface", neutral: "--brand-neutral" };
     Object.entries(colors || {}).forEach(([key, value]) => {
       if (map[key] && hexToRgb(value)) root.style.setProperty(map[key], value);
     });
@@ -107,12 +108,12 @@
       return;
     }
     root.dataset.theme = name;
-    setBrandColors({ primary: p.primary, secondary: p.secondary, accent: p.accent }, opts);
+    setBrandColors({ primary: p.primary, secondary: p.secondary, accent: p.accent, surface: p.surface || "#f4f6f8" }, opts);
   }
 
   /** Vuelve a los colores definidos en css/theme.css y borra lo guardado. */
   function reset() {
-    ["--brand-primary", "--brand-secondary", "--brand-accent", "--brand-neutral", "--on-primary", "--on-secondary", "--on-accent", "--primary-ink"].forEach((v) =>
+    ["--brand-primary", "--brand-secondary", "--brand-accent", "--brand-surface", "--brand-neutral", "--on-primary", "--on-secondary", "--on-accent", "--primary-ink"].forEach((v) =>
       root.style.removeProperty(v)
     );
     delete root.dataset.theme;
@@ -127,6 +128,7 @@
       primary: readVar("--brand-primary"),
       secondary: readVar("--brand-secondary"),
       accent: readVar("--brand-accent"),
+      surface: readVar("--brand-surface"),
       neutral: readVar("--brand-neutral"),
     };
   }
@@ -138,6 +140,7 @@
       `  --brand-primary: ${c.primary};`,
       `  --brand-secondary: ${c.secondary};`,
       `  --brand-accent: ${c.accent};`,
+      `  --brand-surface: ${c.surface};`,
       `  --brand-neutral: ${c.neutral};`,
     ].join("\n");
   }

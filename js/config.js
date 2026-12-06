@@ -11,4 +11,25 @@ window.SITE_CONFIG = {
   },
   // Correo de contacto
   email: "bookandplayinfo@gmail.com",
+
+  // Redes sociales: pegá el enlace completo de cada perfil.
+  // Mientras una red esté vacía (""), su ícono se ve pero no es clickeable.
+  redes: {
+    instagram: "",
+    facebook: "",
+    tiktok: "",
+  },
+
+  // Tiendas de aplicaciones: enlace de la app publicada en cada tienda.
+  // Mientras estén vacías, las insignias se ven pero no son clickeables.
+  tiendas: {
+    googleplay: "", // ej: "https://play.google.com/store/apps/details?id=..."
+    appstore: "",   // ej: "https://apps.apple.com/hn/app/..."
+  },
+
+  // Dónde se guardan los formularios (solicitud de demo de complejos).
+  // Pegá aquí la URL de un servicio que reciba formularios por POST en JSON,
+  // por ejemplo un formulario de Formspree ("https://formspree.io/f/xxxxxxx").
+  // Si queda vacío (o el envío falla), los formularios abren WhatsApp con el mensaje listo.
+  formEndpoint: "",
 };

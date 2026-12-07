@@ -13,3 +13,6 @@ desktop.ini
 .vscode/
 .idea/
 *.log
+
+# Videos originales sin acelerar (solo locales)
+assets/videos/originales/

@@ -47,6 +47,7 @@
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
       <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
       <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></symbol>
       <!-- Logos oficiales de marcas (Simple Icons). Google Play con sus colores oficiales. -->
@@ -164,7 +165,7 @@
         <div class="fact"><strong>24/7</strong><span>Reserva a cualquier hora</span></div>
         <div class="fact"><strong>50%</strong><span>de anticipo y tu cupo es tuyo</span></div>
         <div class="fact"><strong>1 hora</strong><span>gratis al acumular 60 minutos</span></div>
-        <div class="fact"><strong>$0</strong><span>Descargar y reservar es gratis</span></div>
+        <div class="fact"><strong>$0</strong><span>Descargar la app es gratis</span></div>
       </div>
     </section>
 
@@ -217,7 +218,15 @@
         <header class="section__head">
           <p class="eyebrow">Cómo reservar</p>
           <h2 class="section__title">De la app a la cancha en 3 pasos</h2>
+          <p class="section__lead">Mira en 25 segundos cómo apartas tu cancha y sumas minutos para tu hora gratis.</p>
         </header>
+        <!-- Video promocional. Sin JS se ven los controles nativos del navegador. -->
+        <figure class="video reveal" data-video>
+          <video controls preload="none" playsinline poster="assets/img/video-jugadores.jpg" width="1920" height="1080">
+            <source src="assets/videos/Video_Jugadores_Book_and_Play.mp4" type="video/mp4">
+          </video>
+          <button class="video__play" type="button" aria-label="Reproducir el video: cómo reservar cancha con Book &amp; Play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Ver video · 0:25</span></button>
+        </figure>
         <ol class="steps steps--3">
           <li class="step reveal">
             <span class="step__num">1</span>
@@ -235,6 +244,53 @@
             <p>Recibe un recordatorio antes del partido y gana 5 minutos para tu hora gratis.</p>
           </li>
         </ol>
+      </div>
+    </section>
+
+    <!-- ===================== COBERTURA (mapa) =====================
+         Mapa simplificado del Valle de Sula. Coordenadas aproximadas:
+         x = (longitud + 88.55) · 482,  y = (15.95 − latitud) · 500 -->
+    <section class="section" id="cobertura">
+      <div class="container split">
+        <div class="split__copy">
+          <p class="eyebrow">Cobertura</p>
+          <h2 class="section__title">Canchas en todo el Valle de Sula</h2>
+          <p class="section__lead">Encuentra complejos de fútbol y pádel en San Pedro Sula y las ciudades de alrededor. Cada semana se suman canchas nuevas a la app.</p>
+          <ul class="chips" aria-label="Ciudades disponibles">
+            <li class="chip chip--on">San Pedro Sula</li>
+            <li class="chip chip--on">Choloma</li>
+            <li class="chip chip--on">Villanueva</li>
+            <li class="chip chip--on">La Lima</li>
+            <li class="chip chip--on">El Progreso</li>
+            <li class="chip">Puerto Cortés · pronto</li>
+            <li class="chip">Tegucigalpa · pronto</li>
+          </ul>
+        </div>
+
+        <div class="map reveal" aria-hidden="true">
+          <svg class="map__svg" viewBox="0 0 580 400">
+            <!-- Guatemala -->
+            <path class="map__neighbor" d="M0 255 L34 225 L96 175 L159 115 L130 108 L95 100 L55 112 L20 100 L0 105 Z"/>
+            <!-- Honduras (costa norte y frontera) -->
+            <path class="map__land" d="M0 255 L34 225 L96 175 L159 115 L207 105 L246 85 L280 70 L299 50 L306 62 L323 55 L361 40 L400 18 L430 28 L458 35 L506 62 L530 85 L580 80 L580 400 L0 400 Z"/>
+            <!-- Ríos Chamelecón y Ulúa -->
+            <path class="map__river" d="M145 400 C190 340 236 300 266 246 S300 160 318 120 S352 60 361 42"/>
+            <path class="map__river" d="M337 400 C345 340 350 300 351 256 S370 150 384 90 S396 40 400 20"/>
+
+            <text class="map__region" x="120" y="50">Mar Caribe</text>
+            <text class="map__region" x="12" y="168">Guatemala</text>
+            <text class="map__country" x="560" y="380" text-anchor="end">HONDURAS</text>
+
+            <!-- Ciudades disponibles -->
+            <g class="map__city map__city--main" transform="translate(251 225)"><circle class="map__pulse" r="16"/><circle class="map__dot" r="9"/><text x="-16" y="6" text-anchor="end">San Pedro Sula</text></g>
+            <g class="map__city" transform="translate(289 168)"><circle class="map__pulse" r="12"/><circle class="map__dot" r="7"/><text x="13" y="5">Choloma</text></g>
+            <g class="map__city" transform="translate(304 258)"><circle class="map__pulse" r="12"/><circle class="map__dot" r="7"/><text x="-13" y="5" text-anchor="end">La Lima</text></g>
+            <g class="map__city" transform="translate(357 278)"><circle class="map__pulse" r="12"/><circle class="map__dot" r="7"/><text x="13" y="5">El Progreso</text></g>
+            <g class="map__city" transform="translate(265 318)"><circle class="map__pulse" r="12"/><circle class="map__dot" r="7"/><text x="13" y="5">Villanueva</text></g>
+            <!-- Próximamente -->
+            <g class="map__city map__city--soon" transform="translate(292 76)"><circle class="map__dot" r="6"/><text x="12" y="5">Puerto Cortés</text></g>
+          </svg>
+        </div>
       </div>
     </section>
 
@@ -273,14 +329,14 @@
       <div class="container">
         <header class="section__head">
           <p class="eyebrow">Planes</p>
-          <h2 class="section__title">Gratis para jugar</h2>
-          <p class="section__lead">Descargar la app y reservar no tiene costo. Si prefieres una experiencia sin anuncios, hay una opción mensual.</p>
+          <h2 class="section__title">Descarga la app gratis</h2>
+          <p class="section__lead">Descargar Book &amp; Play no tiene costo; al reservar pagas tu cancha con el 50% de anticipo. Si prefieres una experiencia sin anuncios, hay una opción mensual.</p>
         </header>
         <div class="pricing pricing--two">
           <article class="plan reveal">
             <h3 class="plan__name">Gratis</h3>
-            <p class="plan__price"><span class="plan__amount">$0</span><span class="plan__period">siempre</span></p>
-            <p class="plan__desc">Todo lo que necesitas para reservar y jugar.</p>
+            <p class="plan__price"><span class="plan__amount">$0</span><span class="plan__period">/mes</span></p>
+            <p class="plan__desc">La app completa, sin mensualidad. Solo pagas las canchas que reservas.</p>
             <ul class="plan__list">
               <li><svg><use href="#i-check"/></svg> Búsqueda y filtros de canchas</li>
               <li><svg><use href="#i-check"/></svg> Reserva con cupo garantizado</li>
@@ -348,7 +404,6 @@
             <blockquote>“Con mis amigas jugamos todos los sábados. El recordatorio antes del partido nos ha salvado varias veces, y como el anticipo ya queda pagado, nadie se raja a última hora.”</blockquote>
           </figure>
         </div>
-        <p class="fine-print">Testimonios ilustrativos.</p>
       </div>
     </section>
 

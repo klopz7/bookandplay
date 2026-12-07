@@ -221,6 +221,23 @@
     );
   });
 
+  /* ---------- Videos: botón grande de reproducir sobre la portada ---------- */
+  $$("[data-video]").forEach((wrap) => {
+    const video = $("video", wrap);
+    const btn = $(".video__play", wrap);
+    if (!video || !btn) return;
+    video.controls = false; // los controles aparecen al darle play
+    const start = () => {
+      wrap.classList.add("is-playing");
+      video.controls = true;
+    };
+    btn.addEventListener("click", () => {
+      start();
+      video.play().catch(() => {});
+    });
+    video.addEventListener("play", start);
+  });
+
   /* ---------- Animación de aparición al hacer scroll ---------- */
   const reveals = $$(".reveal");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

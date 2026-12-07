@@ -44,6 +44,7 @@
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
       <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
       <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></symbol>
       <!-- Logos oficiales de marcas (Simple Icons). Google Play con sus colores oficiales. -->
@@ -157,6 +158,13 @@
           <h2 class="section__title">Adiós al cuaderno, al Excel y a los mensajes sin responder</h2>
           <p class="section__lead">La mayoría de los complejos todavía gestionan sus reservas a mano. Book &amp; Play automatiza todo el proceso para que tú te enfoques en tu negocio.</p>
         </header>
+        <!-- Video promocional. Sin JS se ven los controles nativos del navegador. -->
+        <figure class="video reveal" data-video>
+          <video controls preload="none" playsinline poster="assets/img/video-duenos.jpg" width="1920" height="1080">
+            <source src="assets/videos/Video_Duenos_Book_and_Play.mp4" type="video/mp4">
+          </video>
+          <button class="video__play" type="button" aria-label="Reproducir el video: Book &amp; Play para dueños de complejos"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Ver video · 0:38</span></button>
+        </figure>
 
         <div class="compare">
           <div class="compare__col compare__col--before reveal">
@@ -264,6 +272,76 @@
           <div class="dash__ai">
             <svg><use href="#i-sparkles"/></svg>
             <p><strong>Sugerencia IA:</strong> los martes de 4 a 6 PM tienen 30% de ocupación. Prueba una promoción de “hora feliz”.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TORNEOS ===================== -->
+    <section class="section section--alt" id="torneos">
+      <div class="container split split--reverse">
+        <div class="split__copy">
+          <p class="eyebrow">Torneos</p>
+          <h2 class="section__title">Arma torneos y ligas sin hojas de cálculo</h2>
+          <p class="section__lead">Publica tu torneo de fútbol o pádel en la app, cobra las inscripciones en línea y deja que Book &amp; Play arme el calendario, las llaves y la tabla de posiciones.</p>
+          <div class="minis">
+            <article class="mini">
+              <h3>Publicación en la app</h3>
+              <p>Tu torneo aparece ante los jugadores de tu zona, con afiche, reglamento y un enlace para compartir por WhatsApp.</p>
+            </article>
+            <article class="mini">
+              <h3>Inscripciones con pago</h3>
+              <p>Cupos por categoría y cobro de la inscripción en línea. Sabes cuántos equipos van antes del primer partido.</p>
+            </article>
+            <article class="mini">
+              <h3>Formatos de fútbol y pádel</h3>
+              <p>Liga todos contra todos, grupos con eliminatoria, llaves directas o americano de pádel.</p>
+            </article>
+            <article class="mini">
+              <h3>Calendario automático</h3>
+              <p>Los partidos se programan respetando tus canchas, tus horarios y las reservas que ya tienes.</p>
+            </article>
+            <article class="mini">
+              <h3>Resultados al instante</h3>
+              <p>Cargas el marcador desde el teléfono y la tabla, los goleadores y las llaves se actualizan solos.</p>
+            </article>
+            <article class="mini">
+              <h3>Más movimiento en tu complejo</h3>
+              <p>Cada torneo llena horarios flojos y trae jugadores nuevos que después vuelven a reservar.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Mockup de un torneo (datos ilustrativos) -->
+        <div class="tourney reveal" aria-hidden="true">
+          <p class="tourney__brand"><span><svg><use href="#i-trophy"/></svg></span> Book &amp; Play Torneos</p>
+          <div class="tourney__screen">
+            <div class="tourney__head">
+              <strong>Copa Valle de Sula · Fútbol 7</strong>
+              <small>Eliminación directa · 8 equipos</small>
+            </div>
+            <div class="bracket">
+              <div class="bracket__round">
+                <b>Cuartos</b>
+                <div class="match"><p class="is-win"><span>Los Pumas</span><em>3</em></p><p><span>Real Rivera</span><em>1</em></p></div>
+                <div class="match"><p class="is-win"><span>Atlético Sula</span><em>2</em></p><p><span>Juventud FC</span><em>0</em></p></div>
+                <div class="match"><p><span>Los Halcones</span><em>1</em></p><p class="is-win"><span>Inter Choloma</span><em>4</em></p></div>
+                <div class="match"><p class="is-win"><span>Barrio Lempira</span><em>3</em></p><p><span>Jucutuma FC</span><em>2</em></p></div>
+              </div>
+              <div class="bracket__round">
+                <b>Semifinal</b>
+                <div class="match"><p class="is-win"><span>Los Pumas</span><em>2</em></p><p><span>Atlético Sula</span><em>1</em></p></div>
+                <div class="match"><p class="is-win"><span>Inter Choloma</span><em>1</em></p><p><span>Barrio Lempira</span><em>0</em></p></div>
+              </div>
+              <div class="bracket__round">
+                <b>Final</b>
+                <div class="match match--next"><p><span>Los Pumas</span></p><p><span>Inter Choloma</span></p><small>Sáb · 8:00 PM · Cancha 1</small></div>
+              </div>
+            </div>
+          </div>
+          <div class="tourney__stats">
+            <div><small>Equipos inscritos</small><strong>8 / 8</strong></div>
+            <div><small>Inscripciones cobradas</small><strong>L 12,000</strong></div>
           </div>
         </div>
       </div>

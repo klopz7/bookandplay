@@ -28,8 +28,14 @@ window.SITE_CONFIG = {
   },
 
   // Dónde se guardan los formularios (solicitud de demo de complejos).
-  // Pegá aquí la URL de un servicio que reciba formularios por POST en JSON,
-  // por ejemplo un formulario de Formspree ("https://formspree.io/f/xxxxxxx").
+  // Pegá aquí la URL de tu formulario de Formspree ("https://formspree.io/f/xxxxxxx").
+  // Esta URL es pública por diseño: la protección se configura en Formspree
+  // (Restrict to Domain = klopz7.github.io) y con el anti-spam del formulario.
   // Si queda vacío (o el envío falla), los formularios abren WhatsApp con el mensaje listo.
   formEndpoint: "",
+
+  // Opcional: clave de sitio (Site Key) de Cloudflare Turnstile, la verificación "no soy un robot".
+  // Es pública; la clave secreta (Secret Key) va SOLO en la configuración de Formspree, nunca aquí.
+  // Si queda vacía, el formulario se protege igual con el campo trampa y el tiempo mínimo.
+  turnstileSiteKey: "",
 };

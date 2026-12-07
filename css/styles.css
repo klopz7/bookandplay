@@ -821,3 +821,8 @@ body.nav-open .site-header::before { background: var(--color-bg); }
   .video__play svg { width: 64px; height: 64px; padding: 19px 17px 19px 22px; box-shadow: 0 0 0 7px color-mix(in oklab, var(--brand-primary) 35%, transparent); }
   .video__play span { font-size: .8rem; }
 }
+
+/* ---------- Anti-spam del formulario ---------- */
+/* Campo trampa: fuera de la pantalla (no display:none, que algunos bots detectan) */
+.form__trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.form__captcha { margin: 4px 0 12px; min-height: 65px; }

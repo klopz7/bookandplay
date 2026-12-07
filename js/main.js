@@ -155,22 +155,57 @@
   );
 
   /* ---------- Formularios (solicitud de demo de complejos) ----------
-     Con cfg.formEndpoint: se guardan enviándolos por POST a ese servicio.
-     Sin endpoint (o si el envío falla): se abre WhatsApp con el mensaje listo. */
+     Con cfg.formEndpoint: se guardan enviándolos por POST (FormData) a ese servicio (Formspree).
+     Sin endpoint (o si el envío falla): se abre WhatsApp con el mensaje listo.
+     Anti-spam: campo trampa _gotcha, tiempo mínimo de llenado y, opcional, Cloudflare Turnstile. */
   const LEADS = {
     demo: {
       titulo: "Hola, quiero solicitar una demo de Book & Play para mi complejo.",
+      asunto: "Nueva solicitud de demo",
       campos: { nombre: "Nombre", telefono: "Teléfono", complejo: "Complejo", rol: "Rol", ciudad: "Ciudad", plan: "Plan de interés", mensaje: "Mensaje" },
     },
   };
   const endpoint = (cfg.formEndpoint || "").trim();
+  const turnstileKey = (cfg.turnstileSiteKey || "").trim();
+  const MIN_MS = 3000; // nadie completa el formulario en menos de 3 segundos; un bot sí
+  const shownAt = Date.now();
+
+  // Carga el script de Turnstile una sola vez y devuelve la API cuando está lista
+  let turnstileReady = null;
+  const loadTurnstile = () =>
+    (turnstileReady ||= new Promise((resolve, reject) => {
+      window.onTurnstileLoad = () => resolve(window.turnstile);
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+      s.async = true;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    }));
 
   $$("[data-lead-form]").forEach((form) => {
     const tipo = LEADS[form.dataset.leadForm];
     const error = $("[data-form-error]", form);
     const ok = $("[data-form-ok]", form);
     const button = $("[data-submit-label]", form);
+    const trap = form.elements._gotcha;
+    const captchaBox = $("[data-turnstile]", form);
+    const errorText = error.textContent;
+    let widgetId = null;
     if (endpoint && button) button.lastChild.textContent = " Enviar";
+
+    if (endpoint && turnstileKey && captchaBox) {
+      captchaBox.hidden = false;
+      loadTurnstile()
+        .then((ts) => {
+          widgetId = ts.render(captchaBox, { sitekey: turnstileKey, language: "es", size: "flexible" });
+        })
+        .catch(() => (captchaBox.hidden = true)); // si Cloudflare no carga, Formspree decide (o sigue WhatsApp)
+    }
+
+    const mostrarExito = () => {
+      form.reset();
+      ok.hidden = false;
+    };
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -181,10 +216,17 @@
         field.closest(".field").classList.toggle("is-invalid", !filled);
         if (!filled) valid = false;
       });
+      error.textContent = errorText;
       error.hidden = valid;
       ok.hidden = true;
       if (!valid) {
         required.find((f) => !f.value.trim()).focus();
+        return;
+      }
+
+      // Bot: llenó la trampa o envió instantáneamente. Se le muestra "éxito" para no darle pistas, pero no se envía nada.
+      if ((trap && trap.value) || Date.now() - shownAt < MIN_MS) {
+        mostrarExito();
         return;
       }
 
@@ -196,21 +238,26 @@
       );
 
       if (endpoint) {
+        if (widgetId !== null && !window.turnstile.getResponse(widgetId)) {
+          error.textContent = "Confirma la verificación de seguridad antes de enviar.";
+          error.hidden = false;
+          return;
+        }
+        const body = new FormData(form); // incluye _gotcha y cf-turnstile-response
+        body.append("formulario", form.dataset.leadForm);
+        body.append("pagina", audience);
+        body.append("_subject", `${tipo.asunto}: ${datos.complejo || datos.nombre}`);
         button.disabled = true;
         try {
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify(Object.assign({ formulario: form.dataset.leadForm, pagina: audience }, datos)),
-          });
+          const res = await fetch(endpoint, { method: "POST", headers: { Accept: "application/json" }, body });
           if (!res.ok) throw new Error(String(res.status));
-          form.reset();
-          ok.hidden = false;
+          mostrarExito();
           return;
         } catch (err) {
           // Si el servicio no responde, no se pierde el contacto: seguimos por WhatsApp.
         } finally {
           button.disabled = false;
+          if (widgetId !== null) window.turnstile.reset(widgetId);
         }
       }
       window.open(waUrl(lineas.join("\n")), "_blank", "noopener");

@@ -1,0 +1,151 @@
+/* =====================================================================
+   Bookito — chat del asistente virtual (ver js/bookito.js)
+   Usa los colores del tema (css/theme.css), así que cambia con la paleta.
+   ===================================================================== */
+
+/* ---------- Pelota (ilustración) ---------- */
+.bk-ball { display: block; width: 100%; height: 100%; overflow: visible; }
+.bk-ball__body { fill: var(--brand-primary); stroke: var(--brand-secondary); stroke-width: 2.5; }
+.bk-ball__patch { fill: var(--brand-secondary); stroke: var(--brand-secondary); stroke-width: 1.6; stroke-linejoin: round; }
+.bk-ball__shine { fill: #fff; opacity: .45; }
+.bk-ball__cheeks { fill: #ff7b7b; opacity: .45; }
+.bk-ball__eye { fill: #fff; }
+.bk-ball__pupil { fill: var(--brand-secondary); }
+.bk-ball__spark { fill: #fff; }
+.bk-ball__mouth { fill: none; stroke: var(--brand-secondary); stroke-width: 2.6; stroke-linecap: round; }
+.bk-ball__eyes { transform-box: fill-box; transform-origin: center; animation: bk-blink 5s infinite; }
+@keyframes bk-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+
+/* ---------- Contenedor y botón flotante ---------- */
+.bookito { position: fixed; right: 18px; bottom: 18px; z-index: 55; /* encima del encabezado (50) */ font-family: var(--font-body); }
+.has-bookito .wa-float { bottom: 94px; } /* WhatsApp queda encima de Bookito */
+body.bookito-open .wa-float, body.nav-open .bookito { display: none; }
+
+.bookito__launcher {
+  display: block; width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; cursor: pointer;
+  filter: drop-shadow(0 8px 14px rgb(12 42 32 / .28));
+  animation: bk-bounce 6s ease-in-out 3s infinite;
+  transition: transform .2s ease;
+}
+.bookito__launcher:hover { transform: scale(1.08) rotate(-8deg); animation-play-state: paused; }
+.bookito__launcher:focus-visible { outline: 3px solid var(--brand-accent); outline-offset: 3px; }
+.bookito.is-open .bookito__launcher { animation: none; }
+@keyframes bk-bounce {
+  0%, 82%, 100% { transform: translateY(0) rotate(0); }
+  86% { transform: translateY(-12px) rotate(-12deg); }
+  90% { transform: translateY(0) rotate(0); }
+  94% { transform: translateY(-5px) rotate(6deg); }
+}
+
+/* ---------- Saludo flotante ---------- */
+.bookito__teaser {
+  position: absolute; right: 76px; bottom: 8px; width: max-content; max-width: min(240px, calc(100vw - 110px));
+  padding: 12px 34px 12px 14px; border-radius: 16px 16px 4px 16px;
+  background: var(--color-bg); border: 1px solid var(--color-border); box-shadow: var(--shadow-lg);
+  animation: bk-pop .35s ease-out;
+}
+.bookito__teaser[hidden] { display: none; }
+.bookito__teaser-open { padding: 0; border: 0; background: none; text-align: left; font-size: .92rem; line-height: 1.4; color: var(--color-text); cursor: pointer; }
+.bookito__teaser-close {
+  position: absolute; top: 4px; right: 6px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  background: none; font-size: 1.2rem; line-height: 1; color: var(--color-text-muted); cursor: pointer;
+}
+.bookito__teaser-close:hover { background: var(--color-surface-2); }
+@keyframes bk-pop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ---------- Panel del chat ---------- */
+.bookito__panel {
+  position: fixed; right: 18px; bottom: 92px; z-index: 56;
+  display: flex; flex-direction: column;
+  width: 370px; height: min(580px, calc(100dvh - 120px));
+  overflow: hidden; border-radius: 20px;
+  background: var(--color-bg); border: 1px solid var(--color-border); box-shadow: var(--shadow-lg);
+  animation: bk-pop .25s ease-out;
+}
+.bookito__panel[hidden] { display: none; }
+
+.bookito__head {
+  display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 16px;
+  background: var(--brand-secondary); color: var(--color-text-on-dark);
+}
+.bookito__avatar { flex: none; width: 44px; height: 44px; }
+.bookito__head h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: .02em; text-transform: uppercase; line-height: 1; }
+.bookito__head p { margin-top: 3px; font-size: .78rem; color: var(--color-text-on-dark-muted); }
+.bookito__dot { display: inline-block; width: 8px; height: 8px; margin-right: 3px; border-radius: 50%; background: var(--brand-primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-primary) 30%, transparent); }
+.bookito__close {
+  margin-left: auto; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--color-text-on-dark); cursor: pointer;
+}
+.bookito__close:hover { background: color-mix(in oklab, white 12%, transparent); }
+.bookito__close svg, .bookito__form button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Mensajes ---------- */
+.bookito__log {
+  flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px 14px;
+  overflow-y: auto; overscroll-behavior: contain; background: var(--color-surface);
+}
+.bk-msg { display: flex; align-items: flex-end; gap: 8px; animation: bk-pop .25s ease-out; }
+.bk-msg__avatar { flex: none; width: 28px; height: 28px; }
+.bk-msg__body { max-width: 82%; padding: 10px 13px; border-radius: 16px; font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere; }
+.bk-msg--bot .bk-msg__body { background: var(--color-bg); border: 1px solid var(--color-border); border-bottom-left-radius: 4px; color: var(--color-text); }
+.bk-msg--user { justify-content: flex-end; }
+.bk-msg--user .bk-msg__body { background: var(--brand-primary); color: var(--on-primary); border-bottom-right-radius: 4px; font-weight: 500; }
+.bk-msg__body p + p, .bk-msg__body p + ul, .bk-msg__body ul + p { margin-top: 6px; }
+.bk-msg__body ul { margin-top: 4px; padding-left: 18px; list-style: disc; }
+.bk-msg__body li + li { margin-top: 3px; }
+.bk-msg__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.bk-action {
+  padding: 6px 11px; border-radius: var(--radius-pill); border: 1px solid var(--primary-300);
+  background: var(--primary-50); color: var(--primary-ink); font-size: .82rem; font-weight: 700; text-decoration: none;
+}
+.bk-action:hover { background: var(--primary-100); }
+
+/* "Escribiendo…" */
+.bk-msg--typing .bk-msg__body { display: flex; gap: 4px; padding: 14px 14px; }
+.bk-msg--typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-neutral); animation: bk-typing 1s infinite ease-in-out; }
+.bk-msg--typing i:nth-child(2) { animation-delay: .15s; }
+.bk-msg--typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes bk-typing { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+/* ---------- Sugerencias ---------- */
+.bookito__chips {
+  display: flex; gap: 6px; padding: 10px 12px 2px; overflow-x: auto; scrollbar-width: none;
+  background: var(--color-bg); border-top: 1px solid var(--color-border);
+}
+.bookito__chips::-webkit-scrollbar { display: none; }
+.bookito__chips:empty { display: none; }
+.bk-chip {
+  flex: none; padding: 7px 12px; border-radius: var(--radius-pill); border: 1px solid var(--primary-300);
+  background: var(--color-bg); color: var(--color-text); font-size: .82rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.bk-chip:hover { background: var(--primary-50); border-color: var(--brand-primary); }
+
+/* ---------- Campo de texto ---------- */
+.bookito__form { display: flex; gap: 8px; padding: 10px 12px 12px; background: var(--color-bg); }
+.bookito__chips:empty + .bookito__form { border-top: 1px solid var(--color-border); }
+.bookito__form input {
+  flex: 1; min-width: 0; padding: 10px 14px; border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border); background: var(--color-surface-2);
+  font-size: 16px; /* 16px evita el zoom automático en iPhone */
+}
+.bookito__form input:focus { outline: 2px solid var(--brand-primary); outline-offset: 1px; background: var(--color-bg); }
+.bookito__form button {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--brand-primary); color: var(--on-primary); cursor: pointer;
+}
+.bookito__form button:hover { background: var(--primary-600); }
+.bookito__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Celular: el chat ocupa la parte de abajo de la pantalla ---------- */
+@media (max-width: 560px) {
+  .bookito__panel {
+    right: 0; bottom: 0; left: 0; width: auto;
+    height: 85vh; height: 85dvh; border-radius: 20px 20px 0 0; border-bottom: 0;
+  }
+  .bookito.is-open .bookito__launcher { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookito__launcher, .bk-ball__eyes, .bk-msg, .bookito__panel, .bookito__teaser, .bk-msg--typing i { animation: none; }
+}

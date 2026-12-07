@@ -18,6 +18,7 @@
 
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/bookito.css">
   <script src="js/theme.js"></script>
 </head>
 <body data-audience="complejos">
@@ -628,6 +629,12 @@
             <span>Mensaje</span>
             <textarea name="mensaje" rows="3" placeholder="¿Cuántas canchas tienes? ¿Qué te gustaría mejorar?"></textarea>
           </label>
+          <!-- Trampa anti-spam (honeypot): las personas no ven este campo; los bots lo llenan y su envío se descarta. -->
+          <div class="form__trap" aria-hidden="true">
+            <label>No completes este campo <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <!-- Verificación de Cloudflare Turnstile: solo aparece si hay turnstileSiteKey en config.js -->
+          <div class="form__captcha" data-turnstile hidden></div>
           <p class="form__error" role="alert" hidden data-form-error>Completa los campos marcados con *.</p>
           <p class="form__ok" role="status" hidden data-form-ok>¡Recibimos tu solicitud! Te escribiremos pronto para agendar la demo.</p>
           <button class="btn btn--primary btn--block btn--lg" type="submit" data-submit-label><svg><use href="#i-whatsapp"/></svg> Enviar por WhatsApp</button>
@@ -719,5 +726,6 @@
 
   <script src="js/config.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/bookito.js"></script>
 </body>
 </html>

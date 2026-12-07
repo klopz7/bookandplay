@@ -38,4 +38,13 @@ window.SITE_CONFIG = {
   // Es pública; la clave secreta (Secret Key) va SOLO en la configuración de Formspree, nunca aquí.
   // Si queda vacía, el formulario se protege igual con el campo trampa y el tiempo mínimo.
   turnstileSiteKey: "",
+
+  // Bookito con IA: dirección del Worker de Cloudflare (carpeta cloudflare/bookito-ia).
+  // Si queda vacío o el Worker falla, Bookito responde con sus respuestas por palabras clave.
+  bookitoIA: "https://bookito-ia.bookito-ia.workers.dev/chat",
+
+  // Estadísticas de visitas con Cloudflare Web Analytics (no usa cookies).
+  // Pegá aquí el token que da Cloudflare al agregar el sitio en Web Analytics.
+  // Es público por diseño. Si queda vacío, no se mide nada.
+  analyticsToken: "9ac093a5591b474babad53c4c5e444d6",
 };

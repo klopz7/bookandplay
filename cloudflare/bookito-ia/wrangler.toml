@@ -1,0 +1,25 @@
+# Worker de Bookito con IA (Cloudflare Workers + Workers AI)
+# Publicar:  npx wrangler@4.171.1 deploy   (desde esta carpeta)
+# Ver logs:  npx wrangler@4.171.1 tail
+name = "bookito-ia"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Workers AI: se usa con la cuenta de Cloudflare, sin claves en el código
+[ai]
+binding = "AI"
+
+# Límite de preguntas por persona (por IP): 20 por minuto
+[[ratelimits]]
+name = "LIMITADOR"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[vars]
+# Modelo principal y de respaldo (si el primero falla o se acaba la cuota)
+MODELO = "@cf/google/gemma-4-26b-a4b-it"
+MODELO_RESPALDO = "@cf/mistralai/mistral-small-3.1-24b-instruct"
+# Sitios que pueden usar este Worker (separados por coma)
+ORIGENES = "https://klopz7.github.io"

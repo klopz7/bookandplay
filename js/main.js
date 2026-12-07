@@ -8,6 +8,15 @@
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 
+  /* ---------- Estadísticas de visitas (Cloudflare Web Analytics) ---------- */
+  if (cfg.analyticsToken) {
+    const beacon = document.createElement("script");
+    beacon.defer = true;
+    beacon.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    beacon.dataset.cfBeacon = JSON.stringify({ token: cfg.analyticsToken });
+    document.head.appendChild(beacon);
+  }
+
   const waUrl = (text) => `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}`;
 
   /* ---------- Enlaces de contacto (WhatsApp / email) ---------- */

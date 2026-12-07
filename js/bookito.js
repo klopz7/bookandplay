@@ -19,6 +19,7 @@
   const audience = document.body.dataset.audience === "complejos" ? "complejos" : "jugadores";
   const esJugador = audience === "jugadores";
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const API = (cfg.bookitoIA || "").trim(); // Worker con IA; vacío = solo respuestas locales
   const waUrl = (t) => `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(t)}`;
 
   // Enlaces a secciones: en la misma página usan #ancla; en la otra, la página completa
@@ -103,7 +104,7 @@
     {
       id: "precio-jugador",
       para: "jugadores",
-      claves: ["precio", "precios", "costo", "cuesta", "cuanto vale", "gratis", "plan", "planes", "anuncios", "sin anuncios", "suscripcion", "mensualidad"],
+      claves: ["precio", "precios", "costo", "cuesta", "costaria", "cuanto vale", "gratis", "plan", "planes", "anuncios", "sin anuncios", "suscripcion", "mensualidad"],
       texto:
         "**Descargar la app es gratis.** Al reservar pagas tu cancha: el precio lo define cada complejo y en la app los puedes comparar.\nSi prefieres usar la app **sin anuncios**, hay un plan de **$5 al mes** que cancelas cuando quieras.",
       acciones: [{ label: "Ver los planes", href: J("planes") }],
@@ -147,7 +148,7 @@
     {
       id: "precio-complejo",
       para: "complejos",
-      claves: ["precio", "precios", "costo", "cuesta", "cuanto vale", "cuanto cobran", "comision", "plan", "planes", "basico", "premium", "mensualidad", "tarifa", "afiliar cuesta"],
+      claves: ["precio", "precios", "costo", "cuesta", "cuanto vale", "cuanto cobran", "cobrarian", "costaria", "cuanto pago", "comision", "plan", "planes", "basico", "premium", "mensualidad", "tarifa", "afiliar cuesta"],
       texto:
         "Afiliar tu complejo **no tiene costo**:\n• **Plan Básico — $0 al mes:** solo una comisión del **10%** por reserva completada (**7% el primer año**).\n• **Plan Premium — $15 al mes:** dashboard con estadísticas e IA, notificaciones, posición destacada y reportes.\nAdemás, el Premium va bonificado durante tus primeros meses.",
       acciones: [{ label: "Ver precios", href: C("precios") }, { label: "Calcular mi ganancia", href: C("calculadora") }],
@@ -318,7 +319,8 @@
     const lineas = escapar(texto).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").split("\n");
     let html = "";
     let enLista = false;
-    for (const l of lineas) {
+    for (let l of lineas) {
+      l = l.replace(/^\s*[-*]\s+/, "• "); // listas con guion o asterisco (como escribe la IA)
       if (l.startsWith("• ")) {
         if (!enLista) html += "<ul>";
         enLista = true;
@@ -346,7 +348,7 @@
         <span class="bookito__avatar">${bookitoSVG()}</span>
         <div>
           <h2 id="bookito-title">Bookito</h2>
-          <p><span class="bookito__dot"></span> Asistente virtual · en línea</p>
+          <p><span class="bookito__dot"></span> ${API ? "Asistente con IA" : "Asistente virtual"} · en línea</p>
         </div>
         <button class="bookito__close" type="button" aria-label="Cerrar el chat">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -433,15 +435,13 @@
     historial.push({ quien: "user", texto });
     chips.innerHTML = "";
 
-    const r = responder(texto);
+    const local = responder(texto);
     const escribiendo = el("div", { class: "bk-msg bk-msg--bot bk-msg--typing", "aria-hidden": "true" });
     escribiendo.innerHTML = `<span class="bk-msg__avatar">${bookitoSVG()}</span><div class="bk-msg__body"><i></i><i></i><i></i></div>`;
     log.appendChild(escribiendo);
     scrollAbajo();
 
-    // Pausa de "pensando" proporcional al largo de la respuesta
-    const espera = reduceMotion ? 150 : Math.min(500 + r.texto.length * 6, 1600);
-    setTimeout(() => {
+    const mostrar = (r) => {
       escribiendo.remove();
       burbuja("bot", r.texto, r.acciones);
       historial.push({ quien: "bot", texto: r.texto, acciones: r.acciones.map((a) => Object.assign({}, a, { href: conPagina(a.href) })) });
@@ -449,7 +449,42 @@
       scrollAbajo(); // otra vez: las sugerencias achican el área de mensajes
       guardar();
       ocupado = false;
-    }, espera);
+    };
+
+    if (API) {
+      // Con IA: el texto lo escribe el modelo; los botones salen del tema reconocido localmente.
+      // Si la IA no responde a tiempo (o se acabó la cuota), se usa la respuesta local.
+      preguntarIA().then((reply) => {
+        if (reply) mostrar({ texto: reply, acciones: buscarTema(texto) ? local.acciones : [], sigue: local.sigue });
+        else mostrar(local);
+      });
+    } else {
+      // Sin IA: pausa de "pensando" proporcional al largo de la respuesta
+      const espera = reduceMotion ? 150 : Math.min(500 + local.texto.length * 6, 1600);
+      setTimeout(() => mostrar(local), espera);
+    }
+  }
+
+  // Envía las últimas preguntas y respuestas al Worker de Cloudflare (ver cloudflare/bookito-ia)
+  async function preguntarIA() {
+    const messages = historial.slice(-8).map((m) => ({ role: m.quien === "user" ? "user" : "assistant", content: m.texto }));
+    const ctrl = new AbortController();
+    const reloj = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ audience, messages }),
+        signal: ctrl.signal,
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return typeof data.reply === "string" && data.reply.trim() ? data.reply.trim() : null;
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(reloj);
+    }
   }
 
   /* ---------------------------- Abrir / cerrar ---------------------------- */

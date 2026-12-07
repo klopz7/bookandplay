@@ -16,3 +16,6 @@ desktop.ini
 
 # Videos originales sin acelerar (solo locales)
 assets/videos/originales/
+
+# Archivos temporales de Wrangler (Cloudflare)
+.wrangler/
